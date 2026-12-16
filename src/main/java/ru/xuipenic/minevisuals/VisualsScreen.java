@@ -1,3 +1,4 @@
+
 package ru.xuipenic.minevisuals;
 
 import net.minecraft.client.gui.DrawContext;
@@ -48,18 +49,33 @@ public class VisualsScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
+
         context.fill(0, 0, this.width, this.height, 0xB908120D);
 
         int panelWidth = 300;
         int panelHeight = 225;
         int left = (this.width - panelWidth) / 2;
         int top = (this.height - panelHeight) / 2;
+
         context.fill(left, top, left + panelWidth, top + panelHeight, 0xF012211A);
         context.fill(left, top, left + panelWidth, top + 2, EMERALD);
-        context.drawCenteredTextWithShadow(this.textRenderer, "MINE VISUALS 100", this.width / 2, top + 13, EMERALD);
-        context.drawCenteredTextWithShadow(this.textRenderer, "EMERALD EDITION  •  COSMETIC HUD", this.width / 2, top + 29, MUTED);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Right Shift — открыть / закрыть", this.width / 2, top + panelHeight - 19, MUTED);
+
+        context.drawCenteredTextWithShadow(
+                this.textRenderer, "MINE VISUALS 100",
+                this.width / 2, top + 13, EMERALD
+        );
+
+        context.drawCenteredTextWithShadow(
+                this.textRenderer, "EMERALD EDITION  •  COSMETIC HUD",
+                this.width / 2, top + 29, MUTED
+        );
+
+        context.drawCenteredTextWithShadow(
+                this.textRenderer, "Right Shift — открыть / закрыть",
+                this.width / 2, top + panelHeight - 19, MUTED
+        );
+
         super.render(context, mouseX, mouseY, delta);
     }
 
