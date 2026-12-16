@@ -27,12 +27,11 @@ public class VisualsScreen extends Screen {
         int left = (width - panelWidth) / 2;
         int top = (height - panelHeight) / 2;
 
-        int buttonWidth = 155;
         int leftX = left + 15;
         int rightX = left + 180;
         int startY = top + 48;
 
-        addToggle("FPS HUD", VisualSettings::showFps,
+        addToggle("FPS HUD", () -> VisualSettings.showFps,
                 v -> VisualSettings.showFps = v, leftX, startY);
 
         addToggle("Координаты", () -> VisualSettings.showCoordinates,
