@@ -14,16 +14,15 @@ import java.util.function.Supplier;
 
 public class VisualsScreen extends Screen {
 
-    private static final int GREEN = 0xFF39E58C;
-    private static final int DARK = 0xFF07130E;
-    private static final int PANEL = 0xFF10251A;
+    private static final int GREEN = 0xFF36E58B;
+    private static final int DARK = 0xFF07110C;
+    private static final int PANEL = 0xFF102019;
+    private static final int CARD = 0xFF172B20;
     private static final int MUTED = 0xFF91B5A0;
 
-    private final List<ButtonWidget> categoryButtons = new ArrayList<>();
-    private final List<ButtonWidget> featureButtons = new ArrayList<>();
-
     private String selectedCategory = "HUD";
-    private TextFieldWidget search;
+
+    private final List<ButtonWidget> featureButtons = new ArrayList<>();
 
     public VisualsScreen() {
         super(Text.literal("MINE VISUALS 100"));
@@ -31,19 +30,10 @@ public class VisualsScreen extends Screen {
 
     @Override
     protected void init() {
-        categoryButtons.clear();
         featureButtons.clear();
 
-        int center = width / 2;
-        int left = center - 210;
-        int top = height / 2 - 140;
-
-        search = new TextFieldWidget(
-                textRenderer, left + 145, top + 42,
-                260, 22, Text.literal("Поиск")
-        );
-        search.setPlaceholder(Text.literal("Найти функцию..."));
-        addDrawableChild(search);
+        int left = width / 2 - 250;
+        int top = height / 2 - 185;
 
         String[] categories = {
                 "HUD", "Интерфейс", "Инвентарь",
@@ -53,78 +43,84 @@ public class VisualsScreen extends Screen {
 
         for (int i = 0; i < categories.length; i++) {
             String category = categories[i];
-            ButtonWidget button = ButtonWidget.builder(
-                    Text.literal(category),
-                    b -> {
-                        selectedCategory = category;
-                        init();
-                    }
-            ).dimensions(left - 5, top + 45 + i * 27, 130, 22).build();
 
-            categoryButtons.add(button);
-            addDrawableChild(button);
+            addDrawableChild(ButtonWidget.builder(
+                    Text.literal(
+                            (selectedCategory.equals(category) ? "◆  " : "   ")
+                                    + category
+                    ),
+                    button -> {
+                        selectedCategory = category;
+                        clearAndInit();
+                    }
+            ).dimensions(left + 15, top + 80 + i * 31, 135, 25).build());
         }
 
-        addFeature("FPS HUD", "HUD",
-                () -> VisualSettings.showFps,
-                v -> VisualSettings.showFps = v);
-
-        addFeature("Координаты", "HUD",
-                () -> VisualSettings.showCoordinates,
-                v -> VisualSettings.showCoordinates = v);
-
-        addFeature("Часы", "HUD",
-                () -> VisualSettings.showClock,
-                v -> VisualSettings.showClock = v);
-
-        addFeature("Здоровье", "HUD",
-                () -> VisualSettings.showHealth,
-                v -> VisualSettings.showHealth = v);
-
-        addFeature("Броня", "HUD",
-                () -> VisualSettings.showArmor,
-                v -> VisualSettings.showArmor = v);
-
-        addFeature("Голод", "HUD",
-                () -> VisualSettings.showHunger,
-                v -> VisualSettings.showHunger = v);
-
-        addFeature("Опыт", "HUD",
-                () -> VisualSettings.showExperience,
-                v -> VisualSettings.showExperience = v);
-
-        addFeature("Компас", "HUD",
-                () -> VisualSettings.showDirection,
-                v -> VisualSettings.showDirection = v);
-
-        addFeature("Биом", "HUD",
-                () -> VisualSettings.showBiome,
-                v -> VisualSettings.showBiome = v);
-
-        addFeature("Погода", "HUD",
-                () -> VisualSettings.showWeather,
-                v -> VisualSettings.showWeather = v);
-
-        addFeature("Время мира", "HUD",
-                () -> VisualSettings.showWorldTime,
-                v -> VisualSettings.showWorldTime = v);
-
-        addDrawableChild(
-                ButtonWidget.builder(Text.literal("ЗАКРЫТЬ"), b -> close())
-                        .dimensions(left + 145, top + 230, 260, 22)
-                        .build()
+        TextFieldWidget search = new TextFieldWidget(
+                textRenderer, left + 170, top + 65,
+                310, 25, Text.literal("Поиск")
         );
+        search.setPlaceholder(Text.literal("Поиск функций..."));
+        addDrawableChild(search);
 
-        refreshFeatures();
+        addHudFeatures(left, top);
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal("ЗАКРЫТЬ"),
+                button -> close()
+        ).dimensions(left + 170, top + 335, 310, 25).build());
+    }
+
+    private void addHudFeatures(int left, int top) {
+        if (!selectedCategory.equals("HUD")) return;
+
+        addFeature("FPS HUD", () -> VisualSettings.showFps,
+                v -> VisualSettings.showFps = v, left, top, 0);
+
+        addFeature("Координаты", () -> VisualSettings.showCoordinates,
+                v -> VisualSettings.showCoordinates = v, left, top, 1);
+
+        addFeature("Часы", () -> VisualSettings.showClock,
+                v -> VisualSettings.showClock = v, left, top, 2);
+
+        addFeature("Здоровье", () -> VisualSettings.showHealth,
+                v -> VisualSettings.showHealth = v, left, top, 3);
+
+        addFeature("Броня", () -> VisualSettings.showArmor,
+                v -> VisualSettings.showArmor = v, left, top, 4);
+
+        addFeature("Голод", () -> VisualSettings.showHunger,
+                v -> VisualSettings.showHunger = v, left, top, 5);
+
+        addFeature("Опыт", () -> VisualSettings.showExperience,
+                v -> VisualSettings.showExperience = v, left, top, 6);
+
+        addFeature("Компас", () -> VisualSettings.showDirection,
+                v -> VisualSettings.showDirection = v, left, top, 7);
+
+        addFeature("Биом", () -> VisualSettings.showBiome,
+                v -> VisualSettings.showBiome = v, left, top, 8);
+
+        addFeature("Погода", () -> VisualSettings.showWeather,
+                v -> VisualSettings.showWeather = v, left, top, 9);
+
+        addFeature("Время мира", () -> VisualSettings.showWorldTime,
+                v -> VisualSettings.showWorldTime = v, left, top, 10);
     }
 
     private void addFeature(
             String name,
-            String category,
             Supplier<Boolean> getter,
-            Consumer<Boolean> setter
+            Consumer<Boolean> setter,
+            int left,
+            int top,
+            int index
     ) {
-        if (!category.equals(selectedCategory)) return;
+        int column = index % 2;
+        int row = index / 2;
+
+        int x = left + 170 + column * 160;
+        int y = top + 112 + row * 35;
 
         ButtonWidget button = ButtonWidget.builder(
                 featureText(name, getter.get()),
@@ -134,29 +130,16 @@ public class VisualsScreen extends Screen {
                     VisualSettings.save();
                     b.setMessage(featureText(name, value));
                 }
-        ).dimensions(0, 0, 125, 24).build();
+        ).dimensions(x, y, 150, 27).build();
 
         featureButtons.add(button);
         addDrawableChild(button);
     }
 
     private Text featureText(String name, boolean enabled) {
-        return Text.literal(name + "  " + (enabled ? "§a● ON" : "§7○ OFF"));
-    }
-
-    private void refreshFeatures() {
-        int left = width / 2 - 210;
-        int top = height / 2 - 140;
-
-        for (int i = 0; i < featureButtons.size(); i++) {
-            ButtonWidget button = featureButtons.get(i);
-
-            int column = i % 2;
-            int row = i / 2;
-
-            button.setX(left + 145 + column * 135);
-            button.setY(top + 78 + row * 31);
-        }
+        return Text.literal(
+                name + "   " + (enabled ? "§a● ON" : "§7○ OFF")
+        );
     }
 
     @Override
@@ -166,40 +149,100 @@ public class VisualsScreen extends Screen {
             int mouseY,
             float delta
     ) {
-        context.fill(0, 0, width, height, 0xD9000804);
+        context.fill(0, 0, width, height, 0xE6000804);
 
-        int left = width / 2 - 210;
-        int top = height / 2 - 140;
+        int left = width / 2 - 250;
+        int top = height / 2 - 185;
 
-        context.fill(left, top, left + 420, top + 280, DARK);
-        context.fill(left, top, left + 420, top + 3, GREEN);
+        // Main window
+        context.fill(left, top, left + 500, top + 370, DARK);
 
-        context.fill(left + 135, top + 35,
-                left + 410, top + 270, PANEL);
+        // Emerald borders
+        context.fill(left, top, left + 500, top + 3, GREEN);
+        context.fill(left, top, left + 3, top + 370, GREEN);
 
+        // Sidebar
+        context.fill(
+                left + 10, top + 65,
+                left + 155, top + 345,
+                PANEL
+        );
+
+        // Main content
+        context.fill(
+                left + 165, top + 100,
+                left + 490, top + 325,
+                PANEL
+        );
+
+        // Feature cards
+        if (selectedCategory.equals("HUD")) {
+            for (int i = 0; i < 11; i++) {
+                int column = i % 2;
+                int row = i / 2;
+
+                int x = left + 170 + column * 160;
+                int y = top + 108 + row * 35;
+
+                context.fill(
+                        x - 3, y - 2,
+                        x + 153, y + 29,
+                        CARD
+                );
+
+                context.fill(
+                        x - 3, y - 2,
+                        x, y + 29,
+                        GREEN
+                );
+            }
+        }
+
+        // Header
         context.drawTextWithShadow(
                 textRenderer,
                 "MINE VISUALS 100",
-                left + 12, top + 12, GREEN
+                left + 17, top + 17,
+                GREEN
         );
 
         context.drawTextWithShadow(
                 textRenderer,
-                "EMERALD PREMIUM",
-                left + 145, top + 28, MUTED
+                "EMERALD PREMIUM 2.0",
+                left + 17, top + 36,
+                MUTED
+        );
+
+        context.drawTextWithShadow(
+                textRenderer,
+                "НАСТРОЙКИ",
+                left + 170, top + 42,
+                GREEN
         );
 
         context.drawTextWithShadow(
                 textRenderer,
                 "Категория: " + selectedCategory,
-                left + 145, top + 68, GREEN
+                left + 170, top + 91,
+                MUTED
         );
 
         context.drawTextWithShadow(
                 textRenderer,
-                "RIGHT SHIFT  •  OPEN MENU",
-                left + 145, top + 258, MUTED
+                "MINE VISUALS  •  EMERALD EDITION",
+                left + 170, top + 355,
+                MUTED
         );
+
+        if (!selectedCategory.equals("HUD")) {
+            context.drawCenteredTextWithShadow(
+                    textRenderer,
+                    "ФУНКЦИИ ЭТОЙ КАТЕГОРИИ СКОРО ПОЯВЯТСЯ",
+                    left + 327,
+                    top + 205,
+                    MUTED
+            );
+        }
 
         super.render(context, mouseX, mouseY, delta);
     }
