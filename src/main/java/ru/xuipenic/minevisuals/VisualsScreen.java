@@ -4,16 +4,26 @@ package ru.xuipenic.minevisuals;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class VisualsScreen extends Screen {
 
-    private static final int EMERALD = 0xFF35D07F;
-    private static final int MUTED = 0xFF9BB9A8;
-    private static final int PANEL = 0xF012211A;
+    private static final int GREEN = 0xFF39E58C;
+    private static final int DARK = 0xFF07130E;
+    private static final int PANEL = 0xFF10251A;
+    private static final int MUTED = 0xFF91B5A0;
+
+    private final List<ButtonWidget> categoryButtons = new ArrayList<>();
+    private final List<ButtonWidget> featureButtons = new ArrayList<>();
+
+    private String selectedCategory = "HUD";
+    private TextFieldWidget search;
 
     public VisualsScreen() {
         super(Text.literal("MINE VISUALS 100"));
@@ -21,78 +31,132 @@ public class VisualsScreen extends Screen {
 
     @Override
     protected void init() {
-        int panelWidth = 350;
-        int panelHeight = 260;
+        categoryButtons.clear();
+        featureButtons.clear();
 
-        int left = (width - panelWidth) / 2;
-        int top = (height - panelHeight) / 2;
+        int center = width / 2;
+        int left = center - 210;
+        int top = height / 2 - 140;
 
-        int leftX = left + 15;
-        int rightX = left + 180;
-        int startY = top + 48;
+        search = new TextFieldWidget(
+                textRenderer, left + 145, top + 42,
+                260, 22, Text.literal("Поиск")
+        );
+        search.setPlaceholder(Text.literal("Найти функцию..."));
+        addDrawableChild(search);
 
-        addToggle("FPS HUD", () -> VisualSettings.showFps,
-                v -> VisualSettings.showFps = v, leftX, startY);
+        String[] categories = {
+                "HUD", "Интерфейс", "Инвентарь",
+                "Анимации", "Частицы", "Мир",
+                "Звук", "Эффекты"
+        };
 
-        addToggle("Координаты", () -> VisualSettings.showCoordinates,
-                v -> VisualSettings.showCoordinates = v, rightX, startY);
+        for (int i = 0; i < categories.length; i++) {
+            String category = categories[i];
+            ButtonWidget button = ButtonWidget.builder(
+                    Text.literal(category),
+                    b -> {
+                        selectedCategory = category;
+                        init();
+                    }
+            ).dimensions(left - 5, top + 45 + i * 27, 130, 22).build();
 
-        addToggle("Часы", () -> VisualSettings.showClock,
-                v -> VisualSettings.showClock = v, leftX, startY + 25);
+            categoryButtons.add(button);
+            addDrawableChild(button);
+        }
 
-        addToggle("Здоровье", () -> VisualSettings.showHealth,
-                v -> VisualSettings.showHealth = v, rightX, startY + 25);
+        addFeature("FPS HUD", "HUD",
+                () -> VisualSettings.showFps,
+                v -> VisualSettings.showFps = v);
 
-        addToggle("Броня", () -> VisualSettings.showArmor,
-                v -> VisualSettings.showArmor = v, leftX, startY + 50);
+        addFeature("Координаты", "HUD",
+                () -> VisualSettings.showCoordinates,
+                v -> VisualSettings.showCoordinates = v);
 
-        addToggle("Голод", () -> VisualSettings.showHunger,
-                v -> VisualSettings.showHunger = v, rightX, startY + 50);
+        addFeature("Часы", "HUD",
+                () -> VisualSettings.showClock,
+                v -> VisualSettings.showClock = v);
 
-        addToggle("Опыт", () -> VisualSettings.showExperience,
-                v -> VisualSettings.showExperience = v, leftX, startY + 75);
+        addFeature("Здоровье", "HUD",
+                () -> VisualSettings.showHealth,
+                v -> VisualSettings.showHealth = v);
 
-        addToggle("Компас", () -> VisualSettings.showDirection,
-                v -> VisualSettings.showDirection = v, rightX, startY + 75);
+        addFeature("Броня", "HUD",
+                () -> VisualSettings.showArmor,
+                v -> VisualSettings.showArmor = v);
 
-        addToggle("Биом", () -> VisualSettings.showBiome,
-                v -> VisualSettings.showBiome = v, leftX, startY + 100);
+        addFeature("Голод", "HUD",
+                () -> VisualSettings.showHunger,
+                v -> VisualSettings.showHunger = v);
 
-        addToggle("Погода", () -> VisualSettings.showWeather,
-                v -> VisualSettings.showWeather = v, rightX, startY + 100);
+        addFeature("Опыт", "HUD",
+                () -> VisualSettings.showExperience,
+                v -> VisualSettings.showExperience = v);
 
-        addToggle("Время мира", () -> VisualSettings.showWorldTime,
-                v -> VisualSettings.showWorldTime = v, leftX, startY + 125);
+        addFeature("Компас", "HUD",
+                () -> VisualSettings.showDirection,
+                v -> VisualSettings.showDirection = v);
+
+        addFeature("Биом", "HUD",
+                () -> VisualSettings.showBiome,
+                v -> VisualSettings.showBiome = v);
+
+        addFeature("Погода", "HUD",
+                () -> VisualSettings.showWeather,
+                v -> VisualSettings.showWeather = v);
+
+        addFeature("Время мира", "HUD",
+                () -> VisualSettings.showWorldTime,
+                v -> VisualSettings.showWorldTime = v);
 
         addDrawableChild(
-                ButtonWidget.builder(Text.literal("ЗАКРЫТЬ"), button -> close())
-                        .dimensions(left + 15, top + 205, 320, 22)
+                ButtonWidget.builder(Text.literal("ЗАКРЫТЬ"), b -> close())
+                        .dimensions(left + 145, top + 230, 260, 22)
                         .build()
         );
+
+        refreshFeatures();
     }
 
-    private void addToggle(
+    private void addFeature(
             String name,
+            String category,
             Supplier<Boolean> getter,
-            Consumer<Boolean> setter,
-            int x,
-            int y
+            Consumer<Boolean> setter
     ) {
-        ButtonWidget button = ButtonWidget.builder(
-                toggleText(name, getter.get()),
-                b -> {
-                    boolean newValue = !getter.get();
-                    setter.accept(newValue);
-                    VisualSettings.save();
-                    b.setMessage(toggleText(name, newValue));
-                }
-        ).dimensions(x, y, 155, 20).build();
+        if (!category.equals(selectedCategory)) return;
 
+        ButtonWidget button = ButtonWidget.builder(
+                featureText(name, getter.get()),
+                b -> {
+                    boolean value = !getter.get();
+                    setter.accept(value);
+                    VisualSettings.save();
+                    b.setMessage(featureText(name, value));
+                }
+        ).dimensions(0, 0, 125, 24).build();
+
+        featureButtons.add(button);
         addDrawableChild(button);
     }
 
-    private Text toggleText(String name, boolean enabled) {
-        return Text.literal(name + "  " + (enabled ? "§aON" : "§cOFF"));
+    private Text featureText(String name, boolean enabled) {
+        return Text.literal(name + "  " + (enabled ? "§a● ON" : "§7○ OFF"));
+    }
+
+    private void refreshFeatures() {
+        int left = width / 2 - 210;
+        int top = height / 2 - 140;
+
+        for (int i = 0; i < featureButtons.size(); i++) {
+            ButtonWidget button = featureButtons.get(i);
+
+            int column = i % 2;
+            int row = i / 2;
+
+            button.setX(left + 145 + column * 135);
+            button.setY(top + 78 + row * 31);
+        }
     }
 
     @Override
@@ -102,44 +166,39 @@ public class VisualsScreen extends Screen {
             int mouseY,
             float delta
     ) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        context.fill(0, 0, width, height, 0xD9000804);
 
-        context.fill(0, 0, width, height, 0xB908120D);
+        int left = width / 2 - 210;
+        int top = height / 2 - 140;
 
-        int panelWidth = 350;
-        int panelHeight = 260;
+        context.fill(left, top, left + 420, top + 280, DARK);
+        context.fill(left, top, left + 420, top + 3, GREEN);
 
-        int left = (width - panelWidth) / 2;
-        int top = (height - panelHeight) / 2;
+        context.fill(left + 135, top + 35,
+                left + 410, top + 270, PANEL);
 
-        context.fill(left, top, left + panelWidth,
-                top + panelHeight, PANEL);
-
-        context.fill(left, top, left + panelWidth,
-                top + 3, EMERALD);
-
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
                 "MINE VISUALS 100",
-                width / 2,
-                top + 12,
-                EMERALD
+                left + 12, top + 12, GREEN
         );
 
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
-                "EMERALD EDITION",
-                width / 2,
-                top + 29,
-                MUTED
+                "EMERALD PREMIUM",
+                left + 145, top + 28, MUTED
         );
 
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
-                "RIGHT SHIFT - OPEN / CLOSE",
-                width / 2,
-                top + 238,
-                MUTED
+                "Категория: " + selectedCategory,
+                left + 145, top + 68, GREEN
+        );
+
+        context.drawTextWithShadow(
+                textRenderer,
+                "RIGHT SHIFT  •  OPEN MENU",
+                left + 145, top + 258, MUTED
         );
 
         super.render(context, mouseX, mouseY, delta);
